@@ -1,0 +1,28 @@
+flowchart LR
+    E1["E1: Üretici<br/>(Çiftçi)"]
+    E2["E2: Depo ve Kalite<br/>Sorumlusu"]
+    E3["E3: Kooperatif<br/>Yöneticisi"]
+
+    S0(["S0<br/>Soğuk Hava Deposu<br/>Ürün Kabul ve Sevkiyat Sistemi"])
+
+    E1 -->|"Ürün Teslim ve Üretici Bilgisi"| S0
+    E1 -->|"Parti Durum Sorgusu"| S0
+    S0 -->|"Parti Kabul ve Kalite Sonuç Belgesi"| E1
+    S0 -->|"Üretici Stok ve Oda Durum Bilgisi"| E1
+
+    E2 -->|"Kantar Tartım ve Kalite Ölçüm Verisi"| S0
+    E2 -->|"Oda Atama ve Sıcaklık Güncelleme Verisi"| S0
+    E2 -->|"Sevkiyat Talebi ve Kalem Bilgisi"| S0
+    S0 -->|"Oda Kapasite ve Sıcaklık Uyarı Bildirimi"| E2
+    S0 -->|"Sevkiyat Emri ve Çıkış İrsaliyesi"| E2
+
+    E3 -->|"Sevkiyat Onay / Red Kararı"| S0
+    E3 -->|"Rapor Filtre ve Dönem Talebi"| S0
+    S0 -->|"Onay Bekleyen Sevkiyat Özeti"| E3
+    S0 -->|"Doluluk, Kalite ve Fire Analiz Raporu"| E3
+
+    classDef entity fill:#E9ECEF,stroke:#343A40,color:#212529,stroke-width:2px,font-weight:bold;
+    classDef system fill:#1B4332,stroke:#081C15,color:#FFFFFF,stroke-width:2.5px,font-weight:bold;
+
+    class E1,E2,E3 entity;
+    class S0 system;

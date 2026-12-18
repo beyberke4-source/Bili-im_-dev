@@ -1,0 +1,25 @@
+flowchart TD
+    E01["E-01: Sistem Girişi ve Rol Seçimi\n(Tüm Roller: R1, R2, R3)"]
+    E02["E-02: Ana Panel (Gösterge Tablosu)\n(Rol Bazlı Özet KPI ve Uyarılar)"]
+
+    E03["E-03: Ürün Kabul ve Kalite Kontrol\n(R2: Depo ve Kalite Sorumlusu)"]
+    E04["E-04: Oda Durumu ve Üretici Parti Takibi\n(R1: Kendi Partileri | R2-R3: Tüm Odalar)"]
+    E05["E-05: Sevkiyat Oluşturma ve Onay\n(R2: Talep Oluşturma | R3: Onay/Red)"]
+    E06["E-06: Doluluk, Kalite ve Fire Raporları\n(R3: Kooperatif Yöneticisi)"]
+    R01["R-01: Oda Doluluk, Kalite ve Fire Analiz Raporu\n(Yazdırılabilir / PDF Yönetici Özet ve İstisna Raporu)"]
+
+    E01 -->|"Kimlik Doğrulama ve Rol Yönlendirmesi"| E02
+
+    E02 -->|"Yeni Parti Kabul / Muayene (R2)"| E03
+    E02 -->|"Odaları ve Parti Stoklarını İzle (R1, R2, R3)"| E04
+    E02 -->|"Sevkiyat Planla / Onayla (R2, R3)"| E05
+    E02 -->|"Yönetim Raporlarına Geç (R3)"| E06
+
+    E03 -->|"Kabul Edilen Partiyi Odaya Ata"| E04
+    E04 -->|"Öncelikli Parti Seç (FEFO)"| E05
+    E06 -->|"Rapor Üret / PDF Dışa Aktar"| R01
+
+    E03 -.->|"Ana Panele Dön"| E02
+    E04 -.->|"Ana Panele Dön"| E02
+    E05 -.->|"Ana Panele Dön"| E02
+    E06 -.->|"Ana Panele Dön"| E02

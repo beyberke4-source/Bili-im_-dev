@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Çukurova Bereket Soğuk Hava Tesisi — Etkileşimli Arayüz Prototipi (E-01..E-06, R-01)</title>
+<style>
+  :root {
+    --navy: #0F2942;
+    --navy-light: #173A5E;
+    --blue: #0284C7;
+    --blue-dark: #0369A1;
+    --bg: #F4F7FA;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #1E293B;
+    --muted: #64748B;
+    --green: #16A34A;
+    --green-bg: #DCFCE7;
+    --amber: #D97706;
+    --amber-bg: #FEF3C7;
+    --red: #DC2626;
+    --red-bg: #FEE2E2;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+    font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .mono { font-family: "JetBrains Mono", Consolas, monospace; }
+  .screen { display: none; width: 1440px; height: 900px; }
+  .screen.active { display: flex; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    min-width: 240px;
+    height: 900px;
+    background: var(--navy);
+    color: #E2E8F0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 16px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    margin-bottom: 14px;
+  }
+  .brand-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #fff; font-size: 14px;
+  }
+  .brand-title { font-weight: 700; font-size: 13px; color: #fff; line-height: 1.25; }
+  .brand-sub { font-size: 10.5px; color: #94A3B8; }
+  .nav-list { display: flex; flex-direction: column; gap: 5px; }
+  .nav-btn {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: #CBD5E1;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s;
+  }
+  .nav-btn:hover { background: var(--navy-light); color: #fff; }
+  .nav-btn.active { background: var(--blue); color: #fff; font-weight: 600; }
+  .nav-code { font-family: Consolas, monospace; font-size: 10.5px; opacity: 0.85; background: rgba(0,0,0,0.2); padding: 2px 5px; border-radius: 4px; }
+  .sidebar-footer {
+    border-top: 1px solid rgba(255,255,255,0.12);
+    padding-top: 12px;
+  }
+  .user-box {
+    background: rgba(255,255,255,0.07);
+    border-radius: 7px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .user-name { font-weight: 600; color: #fff; font-size: 12.5px; }
+  .user-role { font-size: 11px; color: #38BDF8; margin-top: 2px; }
+  .logout-btn {
+    width: 100%; padding: 8px; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: transparent; color: #CBD5E1; cursor: pointer; font-size: 12px;
+  }
+  .logout-btn:hover { background: rgba(220,38,38,0.25); color: #fff; border-color: #EF4444; }
+
+  /* Main Area */
+  .main {
+    flex: 1;
+    height: 900px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .topbar {
+    height: 62px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topbar h1 { font-size: 17px; margin: 0; color: var(--navy); display: flex; align-items: center; gap: 10px; }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .content { flex: 1; padding: 18px 24px; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Components */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(15,41,66,0.04);
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; color: var(--navy); margin: 0 0 10px 0; display: flex; align-items: center; justify-content: space-between; }
+  .card-title.inline-title { display: block; }
+  .btn {
+    padding: 8px 14px; border-radius: 6px; border: 1px solid transparent;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-outline { background: #fff; color: var(--navy); border-color: #CBD5E1; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red-outline { background: #fff; color: var(--red); border-color: #FCA5A5; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 99px;
+    font-size: 11px; font-weight: 700; font-family: Consolas, monospace;
+  }
+  .b-green { background: var(--green-bg); color: var(--green); }
+  .b-amber { background: var(--amber-bg); color: var(--amber); }
+  .b-red { background: var(--red-bg); color: var(--red); }
+  .b-blue { background: #E0F2FE; color: #0369A1; }
+  .b-gray { background: #F1F5F9; color: #475569; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; padding: 8px 10px; background: #F8FAFC; color: #475569; font-weight: 600; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 10px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+  .progress { width: 100%; height: 7px; background: #E2E8F0; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .progress-bar { height: 100%; background: var(--blue); border-radius: 4px; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 21px; font-weight: 800; color: var(--navy); margin: 4px 0 2px 0; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+  /* Form controls */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11.5px; font-weight: 600; color: #334155; }
+  .field input, .field select, .field textarea {
+    padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 6px;
+    font-size: 12.5px; font-family: inherit; background: #fff;
+  }
+  .calc-box {
+    background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 6px;
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* E-01 Login */
+  .login-left {
+    width: 52%; height: 900px; background: linear-gradient(155deg, #0F2942 0%, #164E63 100%);
+    color: #fff; padding: 64px 56px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .login-right {
+    width: 48%; height: 900px; background: var(--bg);
+    display: flex; align-items: center; justify-content: center; padding: 40px;
+  }
+  .login-card {
+    width: 440px; background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px; box-shadow: 0 12px 30px rgba(15,41,66,0.08);
+  }
+  .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0 18px 0; }
+  .role-tab {
+    padding: 8px 6px; border: 1px solid #CBD5E1; border-radius: 6px; background: #F8FAFC;
+    font-size: 11px; font-weight: 600; cursor: pointer; text-align: center; color: #334155;
+  }
+  .role-tab.active { background: #E0F2FE; border-color: var(--blue); color: var(--navy); }
+
+  /* Room card */
+  .room-card {
+    border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; background: #fff;
+  }
+  .room-card.warn { border-color: #FCA5A5; background: #FEF2F2; }
+
+  /* R-01 Report sheet */
+  .report-viewer { flex: 1; background: #CBD5E1; padding: 18px 0; overflow: hidden; display: flex; justify-content: center; }
+  .a4-sheet {
+    width: 820px; background: #fff; border-radius: 4px; padding: 22px 28px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.18); display: flex; flex-direction: column; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== E-01: SISTEM GIRISI ==================== -->
+<div id="E-01" class="screen">
+  <div class="login-left">
+    <div>
+      <div class="badge b-blue" style="margin-bottom:18px;">E-01 • TARIMSAL SOĞUK ZİNCİR YÖNETİM SİSTEMİ</div>
+      <h1 style="font-size:32px; line-height:1.25; margin:0 0 14px 0;">Çukurova Bereket Tarım Satış Kooperatifi Soğuk Hava Tesisi</h1>
+      <p style="font-size:15px; color:#BAE6FD; line-height:1.5; max-width:520px;">
+        Üründen Soğuk Odaya, Tarladan Sevkiyata Tam İzlenebilirlik. Kantar kabulü, zorunlu kalite kontrolü, sıcaklık/kapasite koruma ve FEFO sevkiyat yönetimi tek platformda.
+      </p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px;">
+      <div style="background:rgba(255,255,255,0.1); padding:16px; border-radius:8px;">
+        <div style="font-size:24px; font-weight:800;" class="mono">8 Oda</div>
+        <div style="font-size:12px; color:#CBD5E1;">-2°C .. +12°C Rejim</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.1); padding:16px; border-radius:8px;">
+        <div style="font-size:24px; font-weight:800;" class="mono">2.400 Ton</div>
+        <div style="font-size:12px; color:#CBD5E1;">Toplam Depo Kapasitesi</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.1); padding:16px; border-radius:8px;">
+        <div style="font-size:24px; font-weight:800;" class="mono">142 Ortak</div>
+        <div style="font-size:12px; color:#CBD5E1;">Kayıtlı Çiftçi Üretici</div>
+      </div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <div style="font-size:11px; font-weight:700; color:var(--blue);" class="mono">E-01 • KİMLİK DOĞRULAMA</div>
+      <h2 style="margin:6px 0 4px 0; color:var(--navy);">Sisteme Giriş Yap</h2>
+      <div style="font-size:12px; color:var(--muted);">Lütfen kullanıcı rolünüzü seçin ve bilgilerinizi girin.</div>
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="selectRole(this, 'KOOP-ADM-01')">Kooperatif Yöneticisi (R3)</button>
+        <button class="role-tab" onclick="selectRole(this, 'DEPO-SEL-02')">Depo / Kalite (R2)</button>
+        <button class="role-tab" onclick="selectRole(this, 'KOOP-001')">Üretici / Çiftçi (R1)</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label>Üyelik No / Kullanıcı Kodu (<span class="mono">uyelik_no</span>)</label>
+          <input id="login-user" class="mono" value="KOOP-ADM-01"/>
+        </div>
+        <div class="field">
+          <label>Parola / Güvenlik PIN</label>
+          <input type="password" value="••••••••"/>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" checked/> Beni Hatırla (<span class="mono">aktif_mi=1</span>)</label>
+          <a href="#" style="color:var(--blue); text-decoration:none;">Şifremi Unuttum / Destek</a>
+        </div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="go('E-02')">Sisteme Giriş Yap →</button>
+        <button class="btn btn-outline" style="width:100%; justify-content:center;" onclick="go('E-04')">Üretici Hızlı Stok Sorgu (E-04)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== E-02: ANA PANEL ==================== -->
+<div id="E-02" class="screen">
+  <aside class="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <h1>Ana Panel — Tesis Özeti <span class="badge b-blue">E-02</span></h1>
+      <div class="topbar-actions">
+        <span class="mono" style="color:var(--muted); font-size:12px;">Tarih: 20.12.2026</span>
+        <button class="btn btn-primary" onclick="go('E-03')">+ Yeni Ürün Kabulü</button>
+        <button class="btn btn-outline" onclick="go('E-05')">Sevkiyatları Yönet</button>
+      </div>
+    </header>
+    <div class="content">
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">Toplam Depo Doluluğu (<span class="mono">dolu_kg</span>)</div>
+          <div class="kpi-val mono">141.000 kg</div>
+          <div class="kpi-sub">2.400.000 kg kapasite • <strong>%5,88</strong> dolu</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Aktif Soğuk Oda (<span class="mono">DEPO_ODASI</span>)</div>
+          <div class="kpi-val mono">7 / 8 AKTIF</div>
+          <div class="kpi-sub"><span class="badge b-red">1 BAKIMDA (ODA-08)</span></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Bekleyen Sevkiyat (<span class="mono">SEVKIYAT</span>)</div>
+          <div class="kpi-val mono">2 Emir</div>
+          <div class="kpi-sub">1 <span class="mono">ONAYLANDI</span>, 1 <span class="mono">ONAY_BEKLIYOR</span></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Aylık Fire / Red (<span class="mono">RED_FIRE</span>)</div>
+          <div class="kpi-val mono" style="color:var(--red);">%3,88</div>
+          <div class="kpi-sub">8.000 kg / 206.000 kg toplam kabul</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1.45fr 1fr; gap:16px; flex:1; overflow:hidden;">
+        <div class="card" style="display:flex; flex-direction:column;">
+          <div class="card-title">
+            <span>Soğuk Odalar Sıcaklık ve Doluluk Özeti (<span class="mono">ODA-01 .. ODA-08</span>)</span>
+            <button class="btn btn-outline btn-sm" onclick="go('E-04')">Tümünü Gör →</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;">
+            <div class="room-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-01 • Narenciye 1</strong><span class="badge b-green">AKTIF</span></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Anlık: <strong>4.2°C</strong> (Hedef 4.0°C) • 35.000 / 350.000 kg (%10,0)</div><div class="progress"><div class="progress-bar" style="width:10%;"></div></div></div>
+            <div class="room-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-02 • Narenciye 2</strong><span class="badge b-green">AKTIF</span></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Anlık: <strong>4.6°C</strong> (Hedef 4.5°C) • 30.000 / 350.000 kg (%8,6)</div><div class="progress"><div class="progress-bar" style="width:8.6%;"></div></div></div>
+            <div class="room-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-03 • Nar Muhafaza 1</strong><span class="badge b-green">AKTIF</span></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Anlık: <strong>6.1°C</strong> (Hedef 6.0°C) • 26.000 / 300.000 kg (%8,7)</div><div class="progress"><div class="progress-bar" style="width:8.7%;"></div></div></div>
+            <div class="room-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-04 • Nar Muhafaza 2</strong><span class="badge b-green">AKTIF</span></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Anlık: <strong>6.3°C</strong> (Hedef 6.0°C) • 15.000 / 300.000 kg (%5,0)</div><div class="progress"><div class="progress-bar" style="width:5%;"></div></div></div>
+            <div class="room-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-05 • Yaş Sebze Ön</strong><span class="badge b-green">AKTIF</span></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Anlık: <strong>2.1°C</strong> (Hedef 2.0°C) • 7.000 / 250.000 kg (%2,8)</div><div class="progress"><div class="progress-bar" style="width:2.8%;"></div></div></div>
+            <div class="room-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-06 • Yaş Sebze Uzun</strong><span class="badge b-green">AKTIF</span></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Anlık: <strong>2.7°C</strong> (Hedef 2.5°C) • 10.000 / 250.000 kg (%4,0)</div><div class="progress"><div class="progress-bar" style="width:4%;"></div></div></div>
+            <div class="room-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-07 • Çekirdekli 1</strong><span class="badge b-green">AKTIF</span></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Anlık: <strong>0.6°C</strong> (Hedef 0.5°C) • 18.000 / 300.000 kg (%6,0)</div><div class="progress"><div class="progress-bar" style="width:6%;"></div></div></div>
+            <div class="room-card warn"><div style="display:flex;justify-content:space-between;"><strong class="mono" style="color:var(--red);">ODA-08 • Çekirdekli 2</strong><span class="badge b-red">BAKIMDA</span></div><div style="font-size:11.5px;color:#991B1B;margin-top:4px;">Anlık: <strong>11.5°C</strong> (+11.0°C Sapma!) • 0 / 300.000 kg</div><div class="progress"><div class="progress-bar" style="width:0%; background:var(--red);"></div></div></div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card-title">Kritik Uyarılar ve Onay Bekleyenler</div>
+          <div style="padding:10px 12px; border-radius:6px; background:var(--red-bg); border-left:4px solid var(--red);">
+            <div style="font-weight:700; color:var(--red);">Sıcaklık Sapması &amp; Bakım Uyarısı — <span class="mono">ODA-08</span></div>
+            <div style="font-size:11.5px; margin-top:2px;">Hedef 0.5°C iken anlık <strong>11.5°C</strong> ölçüldü (<span class="mono">durum = BAKIMDA</span>). Yeni parti kabulü engelli.</div>
+          </div>
+          <div style="padding:10px 12px; border-radius:6px; background:var(--amber-bg); border-left:4px solid var(--amber);">
+            <div style="font-weight:700; color:var(--amber);">Öncelikli Sevk (FEFO) — <span class="mono">PRT-2026-0006</span></div>
+            <div style="font-size:11.5px; margin-top:2px;">Salkım Domates (<span class="mono">ODA-05</span>) — <span class="mono">SARTLI_KABUL</span> (%6,2 hasar), Kalan: 7.000 kg (STT: 2026-12-28).</div>
+          </div>
+          <div style="padding:10px 12px; border-radius:6px; background:#F8FAFC; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:700;"><span class="mono">SVK-2026-0005</span> • Ege Yaş Meyve İhracat</div>
+              <div style="font-size:11.5px; color:var(--muted);">23.000 kg karma Narenciye • <span class="badge b-amber">ONAY_BEKLIYOR</span></div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="go('E-05')">İncele</button>
+          </div>
+          <div style="padding:10px 12px; border-radius:6px; background:#F8FAFC; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:700;"><span class="mono">PRT-2026-0010</span> • Mustafa Kaya (Limon)</div>
+              <div style="font-size:11.5px; color:var(--muted);">14.000 kg • <span class="badge b-gray">BEKLEMEDE</span> (Kalite muayenesi bekliyor)</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="go('E-03')">Muayene</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== E-03: URUN KABUL VE KALITE ==================== -->
+<div id="E-03" class="screen">
+  <aside class="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <h1>Ürün Kabul ve Kalite Kontrol <span class="badge b-blue">E-03</span> <span class="badge b-gray mono">Parti: PRT-2026-0013</span></h1>
+      <div class="topbar-actions">
+        <button class="btn btn-outline">+ Yeni Üretici Kartı (<span class="mono">URETICI</span>)</button>
+        <button class="btn btn-outline" onclick="go('E-02')">Vazgeç / Ana Panel</button>
+      </div>
+    </header>
+    <div class="content">
+      <div class="grid-2" style="flex:1;">
+        <div class="card">
+          <div class="card-title inline-title">1. Üretici Seçimi ve Kantar Tartımı (<span class="mono">URETICI &amp; URUN_PARTI</span>)</div>
+          <div class="form-grid">
+            <div class="field full">
+              <label>Üretici Ortağı (<span class="mono">uretici_id • uyelik_no - ad_soyad</span>)</label>
+              <select>
+                <option>KOOP-001 — Ahmet Yılmaz (Misis / Yüreğir • 12345678901)</option>
+                <option>KOOP-002 — Fatma Demir (Solaklı / Yüreğir)</option>
+                <option>KOOP-003 — Mustafa Kaya (Camili / Seyhan)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ürün Grubu (<span class="mono">urun_grubu</span>)</label>
+              <select><option>Narenciye</option><option>Nar</option><option>Yas Sebze</option><option>Cekirdekli Meyve</option></select>
+            </div>
+            <div class="field">
+              <label>Ürün Adı (<span class="mono">urun_adi</span>)</label>
+              <input value="Washington Portakal"/>
+            </div>
+            <div class="field">
+              <label>Kabul Tarihi (<span class="mono">kabul_tarihi</span>)</label>
+              <input class="mono" value="2026-12-20 09:40"/>
+            </div>
+            <div class="field">
+              <label>Son Tüketim Tarihi (<span class="mono">son_tuketim_tarihi</span>)</label>
+              <input class="mono" value="2027-02-25"/>
+            </div>
+            <div class="field">
+              <label>Brüt Ağırlık (<span class="mono">brut_kg</span>)</label>
+              <input id="in-brut" class="mono" type="number" value="18500" oninput="calcKabul()"/>
+            </div>
+            <div class="field">
+              <label>Dara Ağırlık (<span class="mono">dara_kg</span>)</label>
+              <input id="in-dara" class="mono" type="number" value="500" oninput="calcKabul()"/>
+            </div>
+            <div class="field full">
+              <div class="calc-box">
+                <div>
+                  <div style="font-size:11px; font-weight:700; color:var(--blue);">HESAPLANAN NET AĞIRLIK (<span class="mono">net_kg = kalan_kg</span>)</div>
+                  <div style="font-size:11px; color:var(--muted);">CHECK: <span class="mono">dara_kg &lt; brut_kg</span> ve <span class="mono">net_kg &gt; 0</span></div>
+                </div>
+                <div id="out-net" class="mono" style="font-size:22px; font-weight:800; color:var(--navy);">18.000 kg</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title inline-title">2. Zorunlu Kalite Muayenesi (<span class="mono">KALITE_KONTROL</span>)</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Muayene Sorumlusu (<span class="mono">sorumlu_adi</span>)</label>
+              <input value="Selin Yıldız"/>
+            </div>
+            <div class="field">
+              <label>Muayene Tarih/Saat (<span class="mono">kontrol_tarihi</span>)</label>
+              <input class="mono" value="2026-12-20 09:50"/>
+            </div>
+            <div class="field">
+              <label>İç Sıcaklık °C (<span class="mono">ic_sicaklik_c</span>)</label>
+              <input id="in-temp" class="mono" type="number" step="0.1" value="15.2" oninput="calcKabul()"/>
+            </div>
+            <div class="field">
+              <label>Nem % (<span class="mono">nem_yuzde</span>)</label>
+              <input class="mono" value="87.5"/>
+            </div>
+            <div class="field">
+              <label>Brix Oranı (<span class="mono">brix_orani</span>)</label>
+              <input class="mono" value="11.8"/>
+            </div>
+            <div class="field">
+              <label>Hasar Yüzdesi % (<span class="mono">hasar_yuzde</span>)</label>
+              <input id="in-hasar" class="mono" type="number" step="0.1" value="3.2" oninput="calcKabul()"/>
+            </div>
+            <div class="field full">
+              <div id="karar-banner" style="padding:10px 12px; border-radius:6px; background:var(--green-bg); color:var(--green); font-weight:700; display:flex; justify-content:space-between;">
+                <span>Otomatik Kural Kararı: <span class="mono">sonuc = KABUL</span> | <span class="mono">kalite_sinifi = A</span></span>
+                <span class="mono">Hasar ≤ %5 &amp; Sıcaklık ≤ 22°C</span>
+              </div>
+            </div>
+            <div class="field full">
+              <label>Hedef Soğuk Oda Seçimi (<span class="mono">DEPO_ODASI.oda_id</span>)</label>
+              <select>
+                <option>ODA-01 — Narenciye Soğuk Odası 1 (AKTIF | +4.0°C | Boş: 315.000 kg)</option>
+                <option>ODA-02 — Narenciye Soğuk Odası 2 (AKTIF | +4.5°C | Boş: 320.000 kg)</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Muayene Açıklaması (<span class="mono">aciklama</span>)</label>
+              <input value="Kabuk rengi homojen, mekanik hasar sınır altında."/>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:12px; color:var(--muted);">Tetikleyici Koruması: <span class="mono">BAKIMDA</span> odaya, uyumsuz ürün grubuna, kapasite aşımına ve <span class="mono">RED</span> partiye izin verilmez.</div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-red-outline">RED_FIRE Olarak Ayır (oda_id = NULL)</button>
+          <button class="btn btn-primary" onclick="go('E-04')">Kabul Et ve Odaya Yerleştir →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== E-04: ODA VE PARTI TAKIBI ==================== -->
+<div id="E-04" class="screen">
+  <aside class="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <h1>Oda Durumu ve Üretici Parti Takibi <span class="badge b-blue">E-04</span></h1>
+      <div class="topbar-actions">
+        <input style="padding:7px 11px; border:1px solid #CBD5E1; border-radius:6px; width:240px;" placeholder="Parti Kodu veya Üretici Ara (PRT-...)"/>
+        <button class="btn btn-outline btn-sm" onclick="filterRooms('ALL')">Tümü</button>
+        <button class="btn btn-outline btn-sm" onclick="filterRooms('AKTIF')">AKTIF</button>
+        <button class="btn btn-outline btn-sm" onclick="filterRooms('BAKIMDA')">BAKIMDA</button>
+        <button class="btn btn-primary btn-sm" onclick="go('E-05')">Sevkiyata Git →</button>
+      </div>
+    </header>
+    <div class="content">
+      <div class="grid-4">
+        <div class="room-card" data-status="AKTIF"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-01</strong><span class="badge b-green">AKTIF</span></div><div style="font-weight:600;margin-top:2px;">Narenciye Soğuk Odası 1</div><div style="font-size:11.5px;color:var(--muted);">Sıcaklık: <strong>4.2°C</strong> / 4.0°C • Nem: %88</div><div class="mono" style="font-size:11.5px;margin-top:4px;">35.000 / 350.000 kg (%10,0)</div><div class="progress"><div class="progress-bar" style="width:10%;"></div></div></div>
+        <div class="room-card" data-status="AKTIF"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-02</strong><span class="badge b-green">AKTIF</span></div><div style="font-weight:600;margin-top:2px;">Narenciye Soğuk Odası 2</div><div style="font-size:11.5px;color:var(--muted);">Sıcaklık: <strong>4.6°C</strong> / 4.5°C • Nem: %87</div><div class="mono" style="font-size:11.5px;margin-top:4px;">30.000 / 350.000 kg (%8,57)</div><div class="progress"><div class="progress-bar" style="width:8.6%;"></div></div></div>
+        <div class="room-card" data-status="AKTIF"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-03</strong><span class="badge b-green">AKTIF</span></div><div style="font-weight:600;margin-top:2px;">Nar Muhafaza Odası 1</div><div style="font-size:11.5px;color:var(--muted);">Sıcaklık: <strong>6.1°C</strong> / 6.0°C • Nem: %90</div><div class="mono" style="font-size:11.5px;margin-top:4px;">26.000 / 300.000 kg (%8,67)</div><div class="progress"><div class="progress-bar" style="width:8.7%;"></div></div></div>
+        <div class="room-card" data-status="AKTIF"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-04</strong><span class="badge b-green">AKTIF</span></div><div style="font-weight:600;margin-top:2px;">Nar Muhafaza Odası 2</div><div style="font-size:11.5px;color:var(--muted);">Sıcaklık: <strong>6.3°C</strong> / 6.0°C • Nem: %90</div><div class="mono" style="font-size:11.5px;margin-top:4px;">15.000 / 300.000 kg (%5,00)</div><div class="progress"><div class="progress-bar" style="width:5%;"></div></div></div>
+        <div class="room-card" data-status="AKTIF"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-05</strong><span class="badge b-green">AKTIF</span></div><div style="font-weight:600;margin-top:2px;">Yaş Sebze Ön Soğutma</div><div style="font-size:11.5px;color:var(--muted);">Sıcaklık: <strong>2.1°C</strong> / 2.0°C • Nem: %93</div><div class="mono" style="font-size:11.5px;margin-top:4px;">7.000 / 250.000 kg (%2,80)</div><div class="progress"><div class="progress-bar" style="width:2.8%;"></div></div></div>
+        <div class="room-card" data-status="AKTIF"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-06</strong><span class="badge b-green">AKTIF</span></div><div style="font-weight:600;margin-top:2px;">Yaş Sebze Uzun Depo</div><div style="font-size:11.5px;color:var(--muted);">Sıcaklık: <strong>2.7°C</strong> / 2.5°C • Nem: %92</div><div class="mono" style="font-size:11.5px;margin-top:4px;">10.000 / 250.000 kg (%4,00)</div><div class="progress"><div class="progress-bar" style="width:4%;"></div></div></div>
+        <div class="room-card" data-status="AKTIF"><div style="display:flex;justify-content:space-between;"><strong class="mono">ODA-07</strong><span class="badge b-green">AKTIF</span></div><div style="font-weight:600;margin-top:2px;">Çekirdekli Meyve Odası 1</div><div style="font-size:11.5px;color:var(--muted);">Sıcaklık: <strong>0.6°C</strong> / 0.5°C • Nem: %91</div><div class="mono" style="font-size:11.5px;margin-top:4px;">18.000 / 300.000 kg (%6,00)</div><div class="progress"><div class="progress-bar" style="width:6%;"></div></div></div>
+        <div class="room-card warn" data-status="BAKIMDA"><div style="display:flex;justify-content:space-between;"><strong class="mono" style="color:var(--red);">ODA-08</strong><span class="badge b-red">BAKIMDA</span></div><div style="font-weight:600;margin-top:2px;color:#991B1B;">Çekirdekli Meyve Odası 2</div><div style="font-size:11.5px;color:#991B1B;">Anlık: <strong>11.5°C</strong> (Hedef 0.5°C)</div><div class="mono" style="font-size:11.5px;margin-top:4px;">0 / 300.000 kg (%0,00)</div><div class="progress"><div class="progress-bar" style="width:0%;background:var(--red);"></div></div></div>
+      </div>
+
+      <div class="card" style="flex:1;">
+        <div class="card-title inline-title">Parti ve Üretici Stok Listesi (<span class="mono">URUN_PARTI • KALITE_KONTROL</span>)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Parti Kodu (<span class="mono">parti_kodu</span>)</th>
+              <th>Üretici (<span class="mono">uyelik_no - ad_soyad</span>)</th>
+              <th>Ürün (<span class="mono">urun_adi</span>)</th>
+              <th>Oda (<span class="mono">oda_kodu</span>)</th>
+              <th>Kalite (<span class="mono">sonuc / hasar</span>)</th>
+              <th>Net / Kalan (<span class="mono">kg</span>)</th>
+              <th>STT (<span class="mono">son_tuketim</span>)</th>
+              <th>Durum (<span class="mono">parti_durumu</span>)</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">PRT-2026-0006</td><td>KOOP-006 • Zeynep Aydın</td><td>Salkım Domates</td><td class="mono">ODA-05</td><td><span class="badge b-amber">SARTLI_KABUL (%6.2)</span></td><td class="mono">12.000 / <strong>7.000</strong></td><td class="mono">2026-12-28</td><td><span class="badge b-amber">KISMI_SEVK</span></td><td><button class="btn btn-primary btn-sm" onclick="go('E-05')">Sevke Gönder</button></td></tr>
+            <tr><td class="mono">PRT-2026-0005</td><td>KOOP-005 • Hasan Çelik</td><td>Hicaz Nar</td><td class="mono">ODA-04</td><td><span class="badge b-amber">SARTLI_KABUL (%9.5)</span></td><td class="mono">15.000 / <strong>15.000</strong></td><td class="mono">2027-01-05</td><td><span class="badge b-blue">DEPODA</span></td><td><button class="btn btn-primary btn-sm" onclick="go('E-05')">Sevke Gönder</button></td></tr>
+            <tr><td class="mono">PRT-2026-0002</td><td>KOOP-002 • Fatma Demir</td><td>W. Murcott Mandarin</td><td class="mono">ODA-01</td><td><span class="badge b-green">A / KABUL (%3.5)</span></td><td class="mono">25.000 / <strong>15.000</strong></td><td class="mono">2027-01-20</td><td><span class="badge b-amber">KISMI_SEVK</span></td><td><button class="btn btn-outline btn-sm" onclick="go('E-05')">Sevke Gönder</button></td></tr>
+            <tr><td class="mono">PRT-2026-0003</td><td>KOOP-003 • Mustafa Kaya</td><td>Enterdonat Limon</td><td class="mono">ODA-02</td><td><span class="badge b-green">A / KABUL (%2.8)</span></td><td class="mono">30.000 / <strong>30.000</strong></td><td class="mono">2027-03-01</td><td><span class="badge b-blue">DEPODA</span></td><td><button class="btn btn-outline btn-sm" onclick="go('E-05')">Sevke Gönder</button></td></tr>
+            <tr><td class="mono">PRT-2026-0009</td><td>KOOP-001 • Ahmet Yılmaz</td><td>W. Murcott Mandarin</td><td class="mono">NULL</td><td><span class="badge b-red">RED (%21.5 / 24.5°C)</span></td><td class="mono">8.000 / <strong>0 (Fire)</strong></td><td class="mono">2027-01-15</td><td><span class="badge b-red">RED_FIRE</span></td><td>—</td></tr>
+            <tr><td class="mono">PRT-2026-0010</td><td>KOOP-003 • Mustafa Kaya</td><td>Enterdonat Limon</td><td class="mono">NULL</td><td><span class="badge b-gray">Muayene Bekliyor</span></td><td class="mono">14.000 / <strong>14.000</strong></td><td class="mono">2027-03-10</td><td><span class="badge b-gray">BEKLEMEDE</span></td><td><button class="btn btn-outline btn-sm" onclick="go('E-03')">Muayene</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== E-05: SEVKIYAT VE ONAY ==================== -->
+<div id="E-05" class="screen">
+  <aside class="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <h1>Sevkiyat Oluşturma ve Yönetici Onayı <span class="badge b-blue">E-05</span> <span class="badge b-amber mono" id="svk-status">SVK-2026-0005 • ONAY_BEKLIYOR</span></h1>
+      <div class="topbar-actions">
+        <button class="btn btn-outline" onclick="go('E-04')">Oda Stoklarına Dön</button>
+      </div>
+    </header>
+    <div class="content">
+      <div style="display:grid; grid-template-columns: 1fr 1.15fr; gap:16px; flex:1;">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <div class="card-title inline-title">Sevkiyat Emri Bilgileri (<span class="mono">SEVKIYAT</span>)</div>
+            <div class="form-grid">
+              <div class="field"><label>Sevkiyat No (<span class="mono">sevkiyat_no</span>)</label><input class="mono" value="SVK-2026-0005" readonly/></div>
+              <div class="field"><label>Alıcı Firma (<span class="mono">alici_firma</span>)</label><input value="Ege Yaş Meyve İhracat"/></div>
+              <div class="field"><label>Araç Plakası (<span class="mono">arac_plaka</span>)</label><input class="mono" value="35 EYM 509"/></div>
+              <div class="field"><label>Hedef Sıcaklık (<span class="mono">hedef_sicaklik_c</span>)</label><input class="mono" value="4.5 °C"/></div>
+              <div class="field"><label>Planlanan Tarih (<span class="mono">planlanan_tarih</span>)</label><input class="mono" value="2026-12-20"/></div>
+              <div class="field"><label>Oluşturan / Onaylayan</label><input value="Selin Yıldiz / Bekliyor" readonly/></div>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;">
+            <div class="card-title">FEFO &amp; Şartlı Kabul Öncelikli Stok Havuzu (Sorgu 4)</div>
+            <table>
+              <thead><tr><th>Parti</th><th>Ürün / Oda</th><th>Öncelik</th><th>Kalan (<span class="mono">kalan_kg</span>)</th><th></th></tr></thead>
+              <tbody>
+                <tr><td class="mono">PRT-2026-0006</td><td>Salkım Domates (<span class="mono">ODA-05</span>)</td><td><span class="badge b-amber">1-ÖNCELİKLİ SARTLI</span></td><td class="mono">7.000 kg</td><td><button class="btn btn-outline btn-sm">+ Ekle</button></td></tr>
+                <tr><td class="mono">PRT-2026-0005</td><td>Hicaz Nar (<span class="mono">ODA-04</span>)</td><td><span class="badge b-amber">1-ÖNCELİKLİ SARTLI</span></td><td class="mono">15.000 kg</td><td><button class="btn btn-outline btn-sm">+ Ekle</button></td></tr>
+                <tr><td class="mono">PRT-2026-0007</td><td>Kapya Biber (<span class="mono">ODA-06</span>)</td><td><span class="badge b-blue">2-STANDART FEFO</span></td><td class="mono">10.000 kg</td><td><button class="btn btn-outline btn-sm">+ Ekle</button></td></tr>
+                <tr><td class="mono">PRT-2026-0002</td><td>W. Murcott (<span class="mono">ODA-01</span>)</td><td><span class="badge b-blue">2-STANDART FEFO</span></td><td class="mono">15.000 kg</td><td><button class="btn btn-outline btn-sm">+ Ekle</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="card-title inline-title">Sevkiyat Kalemleri (<span class="mono">SEVKIYAT_KALEMI</span>)</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Parti Kodu</th>
+                  <th>Ürün</th>
+                  <th>Sevk Miktarı (<span class="mono">sevk_kg</span>)</th>
+                  <th>Birim Fiyat (<span class="mono">birim_fiyat_tl</span>)</th>
+                  <th>Kalem Tutarı</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">PRT-2026-0002</td>
+                  <td>W. Murcott Mandarin (<span class="mono">ODA-01</span>)</td>
+                  <td class="mono"><strong>8.000,00 kg</strong></td>
+                  <td class="mono">29,00 TL</td>
+                  <td class="mono"><strong>232.000,00 TL</strong></td>
+                </tr>
+                <tr>
+                  <td class="mono">PRT-2026-0003</td>
+                  <td>Enterdonat Limon (<span class="mono">ODA-02</span>)</td>
+                  <td class="mono"><strong>15.000,00 kg</strong></td>
+                  <td class="mono">26,50 TL</td>
+                  <td class="mono"><strong>397.500,00 TL</strong></td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="margin-top:14px; padding:12px; border-radius:6px; background:#F8FAFC; border:1px solid var(--border); display:flex; justify-content:space-between;">
+              <div>Toplam Sevk Ağırlığı: <strong class="mono">23.000,00 kg</strong></div>
+              <div>Toplam Sevkiyat Tutarı: <strong class="mono" style="color:var(--navy); font-size:15px;">629.500,00 TL</strong></div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:11.5px; color:var(--muted);">Kural: <span class="mono">onay_durumu = 'ONAYLANDI'</span> olmadan <span class="mono">SEVK_EDILDI</span> yapılamaz.</div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-red-outline" onclick="setSvkStatus('IPTAL', 'b-red')">İptal Et</button>
+              <button class="btn btn-green" onclick="setSvkStatus('ONAYLANDI', 'b-green')">Onayla (ONAYLANDI)</button>
+              <button class="btn btn-primary" onclick="setSvkStatus('SEVK_EDILDI', 'b-blue')">Çıkışı Tamamla (SEVK_EDILDI)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== E-06: RAPORLAR ==================== -->
+<div id="E-06" class="screen">
+  <aside class="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <h1>Doluluk, Kalite ve Fire Raporları <span class="badge b-blue">E-06</span></h1>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="go('R-01')">R-01 Analiz Raporu Üret / PDF →</button>
+      </div>
+    </header>
+    <div class="content">
+      <div class="card" style="display:flex; gap:14px; align-items:end;">
+        <div class="field" style="flex:1;"><label>Ürün Grubu (<span class="mono">urun_grubu</span>)</label><select><option>Tümü (4 Ürün Grubu)</option><option>Narenciye</option><option>Nar</option></select></div>
+        <div class="field" style="flex:1;"><label>Soğuk Oda (<span class="mono">oda_kodu</span>)</label><select><option>Tümü (ODA-01..ODA-08)</option></select></div>
+        <div class="field" style="flex:1;"><label>Tarih Aralığı</label><input class="mono" value="01.12.2026 – 20.12.2026"/></div>
+        <button class="btn btn-primary">Sorgula</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Oda Bazlı Doluluk Oranı (% — Çubuk Grafik)</div>
+          <svg viewBox="0 0 520 190" style="width:100%; height:180px;">
+            <g font-family="Segoe UI, sans-serif" font-size="11" fill="#334155">
+              <text x="5" y="20">ODA-01 (35t)</text><rect x="115" y="9" width="320" height="15" rx="3" fill="#0284C7"/><text x="442" y="20" font-weight="700">%10,00</text>
+              <text x="5" y="42">ODA-03 (26t)</text><rect x="115" y="31" width="277" height="15" rx="3" fill="#0284C7"/><text x="399" y="42" font-weight="700">%8,67</text>
+              <text x="5" y="64">ODA-02 (30t)</text><rect x="115" y="53" width="274" height="15" rx="3" fill="#0284C7"/><text x="396" y="64" font-weight="700">%8,57</text>
+              <text x="5" y="86">ODA-07 (18t)</text><rect x="115" y="75" width="192" height="15" rx="3" fill="#0284C7"/><text x="314" y="86" font-weight="700">%6,00</text>
+              <text x="5" y="108">ODA-04 (15t)</text><rect x="115" y="97" width="160" height="15" rx="3" fill="#D97706"/><text x="282" y="108" font-weight="700">%5,00 (Şartlı)</text>
+              <text x="5" y="130">ODA-06 (10t)</text><rect x="115" y="119" width="128" height="15" rx="3" fill="#0284C7"/><text x="250" y="130" font-weight="700">%4,00</text>
+              <text x="5" y="152">ODA-05 (7t)</text><rect x="115" y="141" width="90" height="15" rx="3" fill="#D97706"/><text x="212" y="152" font-weight="700">%2,80 (Şartlı)</text>
+              <text x="5" y="174" fill="#DC2626">ODA-08 (0t)</text><rect x="115" y="163" width="6" height="15" rx="2" fill="#DC2626"/><text x="128" y="174" fill="#DC2626" font-weight="700">%0,00 (BAKIMDA • 11.5°C)</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Kalite Kararı ve Fire Dağılımı (206.000 kg — Pasta Grafik)</div>
+          <div style="display:flex; align-items:center; gap:24px; padding-top:8px;">
+            <svg viewBox="0 0 180 180" style="width:160px; height:160px;">
+              <circle cx="90" cy="90" r="64" fill="none" stroke="#16A34A" stroke-width="28" stroke-dasharray="306.5 402.1" transform="rotate(-90 90 90)"/>
+              <circle cx="90" cy="90" r="64" fill="none" stroke="#D97706" stroke-width="28" stroke-dasharray="52.7 402.1" stroke-dashoffset="-306.5" transform="rotate(-90 90 90)"/>
+              <circle cx="90" cy="90" r="64" fill="none" stroke="#94A3B8" stroke-width="28" stroke-dasharray="27.3 402.1" stroke-dashoffset="-359.2" transform="rotate(-90 90 90)"/>
+              <circle cx="90" cy="90" r="64" fill="none" stroke="#DC2626" stroke-width="28" stroke-dasharray="15.6 402.1" stroke-dashoffset="-386.5" transform="rotate(-90 90 90)"/>
+              <text x="90" y="87" text-anchor="middle" font-size="14" font-weight="800" fill="#0F2942">206 t</text>
+              <text x="90" y="104" text-anchor="middle" font-size="10" fill="#64748B">Toplam Kabul</text>
+            </svg>
+            <div style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
+              <div><span class="badge b-green">KABUL</span> 157.000 kg (<strong>%76,21</strong>)</div>
+              <div><span class="badge b-amber">SARTLI_KABUL</span> 27.000 kg (<strong>%13,11</strong>)</div>
+              <div><span class="badge b-gray">BEKLEMEDE</span> 14.000 kg (<strong>%6,80</strong>)</div>
+              <div><span class="badge b-red">RED_FIRE</span> 8.000 kg (<strong>%3,88</strong>)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1;">
+        <div class="card-title inline-title">Ürün Grubu Bazlı Kalite ve Fire Analizi (Sorgu 2 — <span class="mono">GROUP BY + HAVING</span>)</div>
+        <table>
+          <thead><tr><th>Ürün Grubu</th><th>Parti Sayısı</th><th>Toplam Net (kg)</th><th>Tam Kabul (kg)</th><th>Şartlı Kabul (kg)</th><th>Red / Fire (kg)</th><th>Fire Oranı (%)</th><th>Ort. Hasar (%)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Narenciye</strong></td><td class="mono">6</td><td class="mono">115.000</td><td class="mono">93.000</td><td class="mono">0</td><td class="mono" style="color:var(--red);">8.000</td><td><span class="badge b-red">%6,96</span></td><td class="mono">%6,46</td></tr>
+            <tr><td><strong>Nar</strong></td><td class="mono">3</td><td class="mono">51.000</td><td class="mono">36.000</td><td class="mono">15.000</td><td class="mono">0</td><td><span class="badge b-green">%0,00</span></td><td class="mono">%5,53</td></tr>
+            <tr><td><strong>Yas Sebze</strong></td><td class="mono">2</td><td class="mono">22.000</td><td class="mono">10.000</td><td class="mono">12.000</td><td class="mono">0</td><td><span class="badge b-green">%0,00</span></td><td class="mono">%4,05</td></tr>
+            <tr><td><strong>Cekirdekli Meyve</strong></td><td class="mono">1</td><td class="mono">18.000</td><td class="mono">18.000</td><td class="mono">0</td><td class="mono">0</td><td><span class="badge b-green">%0,00</span></td><td class="mono">%3,20</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== R-01: ANALIZ RAPORU ==================== -->
+<div id="R-01" class="screen" style="flex-direction:column;">
+  <header class="topbar">
+    <h1>R-01 Önizleme — Oda Doluluk, Kalite ve Fire Analiz Raporu <span class="badge b-blue">R-01</span></h1>
+    <div class="topbar-actions">
+      <button class="btn btn-outline" onclick="go('E-06')">← Rapor Ekranına Dön (E-06)</button>
+      <button class="btn btn-primary" onclick="window.print()">PDF İndir / Yazdır</button>
+    </div>
+  </header>
+  <div class="report-viewer">
+    <div class="a4-sheet">
+      <div>
+        <div style="display:flex; justify-content:space-between; border-bottom:2px solid var(--navy); padding-bottom:10px; margin-bottom:12px;">
+          <div>
+            <div class="mono" style="font-size:11px; color:var(--blue); font-weight:700;">RAPOR KODU: R-01 • YÖNETİCİ ÖZET VE İSTİSNA RAPORU</div>
+            <h2 style="margin:3px 0 0 0; font-size:17px; color:var(--navy);">Çukurova Bereket Tarım Satış Kooperatifi Soğuk Hava Tesisi</h2>
+            <div style="font-size:12px; color:var(--muted);">Oda Doluluk, Sıcaklık İstisnası, Kalite ve Fire Analiz Raporu</div>
+          </div>
+          <div style="text-align:right; font-size:11.5px;">
+            <div><strong>Tarih:</strong> <span class="mono">20.12.2026</span></div>
+            <div><strong>Alıcı Rol:</strong> Kooperatif Yöneticisi (R3)</div>
+            <div><strong>Dönem:</strong> <span class="mono">01.12 – 20.12.2026</span></div>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:6px; padding:8px 10px;"><div style="font-size:10.5px; color:var(--muted);">Toplam Kabul Net</div><div class="mono" style="font-size:15px; font-weight:800;">206.000 kg</div></div>
+          <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:6px; padding:8px 10px;"><div style="font-size:10.5px; color:var(--muted);">Aktif Depo Stoğu</div><div class="mono" style="font-size:15px; font-weight:800;">141.000 kg</div></div>
+          <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:6px; padding:8px 10px;"><div style="font-size:10.5px; color:var(--muted);">Sevk Edilen (<span class="mono">SEVK_EDILDI</span>)</div><div class="mono" style="font-size:15px; font-weight:800;">43.000 kg</div></div>
+          <div style="background:var(--red-bg); border:1px solid #FCA5A5; border-radius:6px; padding:8px 10px;"><div style="font-size:10.5px; color:var(--red);">Red / Fire (<span class="mono">RED_FIRE</span>)</div><div class="mono" style="font-size:15px; font-weight:800; color:var(--red);">8.000 kg (%3,88)</div></div>
+        </div>
+
+        <div style="font-weight:700; font-size:12.5px; color:var(--navy); margin-bottom:5px;">Bölüm A: Soğuk Oda Doluluk ve Sıcaklık Sapmaları (Sorgu 1)</div>
+        <table style="font-size:11px; margin-bottom:12px;">
+          <thead><tr><th>Oda</th><th>Oda Adı</th><th>Ürün Grubu</th><th>Durum</th><th>Hedef / Anlık (°C)</th><th>Sapma</th><th>Dolu / Kapasite (kg)</th><th>Doluluk</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">ODA-01</td><td>Narenciye Soğuk Odası 1</td><td>Narenciye</td><td>AKTIF</td><td class="mono">4.0 / 4.2</td><td class="mono">0.2°C</td><td class="mono">35.000 / 350.000</td><td class="mono">%10,00</td></tr>
+            <tr><td class="mono">ODA-03</td><td>Nar Muhafaza Odası 1</td><td>Nar</td><td>AKTIF</td><td class="mono">6.0 / 6.1</td><td class="mono">0.1°C</td><td class="mono">26.000 / 300.000</td><td class="mono">%8,67</td></tr>
+            <tr><td class="mono">ODA-02</td><td>Narenciye Soğuk Odası 2</td><td>Narenciye</td><td>AKTIF</td><td class="mono">4.5 / 4.6</td><td class="mono">0.1°C</td><td class="mono">30.000 / 350.000</td><td class="mono">%8,57</td></tr>
+            <tr><td class="mono">ODA-07</td><td>Çekirdekli Meyve Odası 1</td><td>Cekirdekli Meyve</td><td>AKTIF</td><td class="mono">0.5 / 0.6</td><td class="mono">0.1°C</td><td class="mono">18.000 / 300.000</td><td class="mono">%6,00</td></tr>
+            <tr><td class="mono">ODA-04</td><td>Nar Muhafaza Odası 2</td><td>Nar</td><td>AKTIF</td><td class="mono">6.0 / 6.3</td><td class="mono">0.3°C</td><td class="mono">15.000 / 300.000</td><td class="mono">%5,00</td></tr>
+            <tr><td class="mono">ODA-06</td><td>Yaş Sebze Uzun Depo</td><td>Yas Sebze</td><td>AKTIF</td><td class="mono">2.5 / 2.7</td><td class="mono">0.2°C</td><td class="mono">10.000 / 250.000</td><td class="mono">%4,00</td></tr>
+            <tr><td class="mono">ODA-05</td><td>Yaş Sebze Ön Soğutma</td><td>Yas Sebze</td><td>AKTIF</td><td class="mono">2.0 / 2.1</td><td class="mono">0.1°C</td><td class="mono">7.000 / 250.000</td><td class="mono">%2,80</td></tr>
+            <tr style="background:#FEE2E2; color:#991B1B; font-weight:700;"><td class="mono">ODA-08</td><td>Çekirdekli Meyve Odası 2</td><td>Cekirdekli Meyve</td><td>BAKIMDA</td><td class="mono">0.5 / 11.5</td><td class="mono">+11.0°C (!)</td><td class="mono">0 / 300.000</td><td class="mono">%0,00</td></tr>
+          </tbody>
+        </table>
+
+        <div style="font-weight:700; font-size:12.5px; color:var(--navy); margin-bottom:5px;">Bölüm B: Ürün Grubu Bazlı Kalite ve Fire Dağılımı (Sorgu 2)</div>
+        <table style="font-size:11px;">
+          <thead><tr><th>Ürün Grubu</th><th>Parti</th><th>Toplam Net (kg)</th><th>Tam Kabul</th><th>Şartlı Kabul</th><th>Red / Fire</th><th>Fire (%)</th><th>Ort. Hasar</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Narenciye</strong></td><td class="mono">6</td><td class="mono">115.000</td><td class="mono">93.000</td><td class="mono">0</td><td class="mono" style="color:var(--red);">8.000</td><td class="mono" style="color:var(--red); font-weight:700;">%6,96</td><td class="mono">%6,46</td></tr>
+            <tr><td><strong>Nar</strong></td><td class="mono">3</td><td class="mono">51.000</td><td class="mono">36.000</td><td class="mono">15.000</td><td class="mono">0</td><td class="mono">%0,00</td><td class="mono">%5,53</td></tr>
+            <tr><td><strong>Yas Sebze</strong></td><td class="mono">2</td><td class="mono">22.000</td><td class="mono">10.000</td><td class="mono">12.000</td><td class="mono">0</td><td class="mono">%0,00</td><td class="mono">%4,05</td></tr>
+            <tr><td><strong>Cekirdekli Meyve</strong></td><td class="mono">1</td><td class="mono">18.000</td><td class="mono">18.000</td><td class="mono">0</td><td class="mono">0</td><td class="mono">%0,00</td><td class="mono">%3,20</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:8px; display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
+        <span>Hazırlayan: Sistem Otomatik Rapor Motoru (<span class="mono">veritabani/03-sorgular.sql</span>)</span>
+        <span>Kooperatif Yöneticisi Onayı: Kemal Karahan _____________</span>
+        <span class="mono">Sayfa 1 / 1</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const NAV_HTML = (activeId) => `
+    <div>
+      <div class="brand">
+        <div class="brand-icon">ÇB</div>
+        <div>
+          <div class="brand-title">Çukurova Bereket</div>
+          <div class="brand-sub">Soğuk Hava Deposu YS</div>
+        </div>
+      </div>
+      <div class="nav-list">
+        <button class="nav-btn ${activeId==='E-02'?'active':''}" onclick="go('E-02')"><span>Ana Panel</span><span class="nav-code">E-02</span></button>
+        <button class="nav-btn ${activeId==='E-03'?'active':''}" onclick="go('E-03')"><span>Ürün Kabul &amp; Kalite</span><span class="nav-code">E-03</span></button>
+        <button class="nav-btn ${activeId==='E-04'?'active':''}" onclick="go('E-04')"><span>Oda &amp; Parti Takibi</span><span class="nav-code">E-04</span></button>
+        <button class="nav-btn ${activeId==='E-05'?'active':''}" onclick="go('E-05')"><span>Sevkiyat &amp; Onay</span><span class="nav-code">E-05</span></button>
+        <button class="nav-btn ${activeId==='E-06'?'active':''}" onclick="go('E-06')"><span>Raporlar</span><span class="nav-code">E-06</span></button>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-box">
+        <div class="user-name">Kemal Karahan</div>
+        <div class="user-role">Kooperatif Yöneticisi (R3)</div>
+      </div>
+      <button class="logout-btn" onclick="go('E-01')">Çıkış Yap (E-01)</button>
+    </div>
+  `;
+
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById(id) || document.getElementById('E-02');
+    target.classList.add('active');
+    const sb = target.querySelector('aside.sidebar');
+    if (sb) sb.innerHTML = NAV_HTML(id);
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+  }
+
+  function selectRole(btn, code) {
+    document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('login-user').value = code;
+  }
+
+  function calcKabul() {
+    const brut = parseFloat(document.getElementById('in-brut').value) || 0;
+    const dara = parseFloat(document.getElementById('in-dara').value) || 0;
+    const net = Math.max(0, brut - dara);
+    document.getElementById('out-net').textContent = net.toLocaleString('tr-TR') + ' kg';
+    const hasar = parseFloat(document.getElementById('in-hasar').value) || 0;
+    const temp = parseFloat(document.getElementById('in-temp').value) || 0;
+    const banner = document.getElementById('karar-banner');
+    if (hasar > 15 || temp > 22) {
+      banner.style.background = 'var(--red-bg)'; banner.style.color = 'var(--red)';
+      banner.innerHTML = '<span>Otomatik Kural Kararı: <span class="mono">sonuc = RED</span> | <span class="mono">kalite_sinifi = RED</span></span><span class="mono">Hasar &gt; %15 veya Sıcaklık &gt; 22°C</span>';
+    } else if (hasar > 5) {
+      banner.style.background = 'var(--amber-bg)'; banner.style.color = 'var(--amber)';
+      banner.innerHTML = '<span>Otomatik Kural Kararı: <span class="mono">sonuc = SARTLI_KABUL</span> | <span class="mono">kalite_sinifi = C</span></span><span class="mono">Öncelikli Sevk (FEFO)</span>';
+    } else {
+      banner.style.background = 'var(--green-bg)'; banner.style.color = 'var(--green)';
+      banner.innerHTML = '<span>Otomatik Kural Kararı: <span class="mono">sonuc = KABUL</span> | <span class="mono">kalite_sinifi = A</span></span><span class="mono">Hasar ≤ %5 &amp; Sıcaklık ≤ 22°C</span>';
+    }
+  }
+
+  function filterRooms(status) {
+    document.querySelectorAll('#E-04 .room-card').forEach(c => {
+      c.style.display = (status === 'ALL' || c.dataset.status === status) ? 'block' : 'none';
+    });
+  }
+
+  function setSvkStatus(st, cls) {
+    const el = document.getElementById('svk-status');
+    el.className = 'badge mono ' + cls;
+    el.textContent = 'SVK-2026-0005 • ' + st;
+  }
+
+  window.addEventListener('hashchange', () => go(location.hash.replace('#', '') || 'E-01'));
+  go(location.hash.replace('#', '') || 'E-01');
+</script>
+</body>
+</html>

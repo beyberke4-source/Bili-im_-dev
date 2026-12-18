@@ -1,0 +1,75 @@
+flowchart LR
+    E1["E1: Üretici<br/>(Çiftçi)"]
+    E2["E2: Depo ve Kalite<br/>Sorumlusu"]
+    E3["E3: Kooperatif<br/>Yöneticisi"]
+
+    P1(["1.0<br/>Ürün Kabul ve<br/>Kalite Kontrol"])
+    P2(["2.0<br/>Soğuk Oda Yerleştirme<br/>ve Stok İzleme"])
+    P3(["3.0<br/>Sevkiyat Planlama<br/>ve Çıkış"])
+    P4(["4.0<br/>Doluluk, Kalite ve<br/>Fire Raporlama"])
+
+    D1[("D1 | URETICI")]
+    D2[("D2 | DEPO_ODASI")]
+    D3[("D3 | URUN_PARTI")]
+    D4[("D4 | KALITE_KONTROL")]
+    D5[("D5 | SEVKIYAT")]
+    D6[("D6 | SEVKIYAT_KALEMI")]
+
+    %% Bağlam Diyagramı Giriş Akışları (7 Giriş Akışı - Birebir Dengeli)
+    E1 -->|"Ürün Teslim ve Üretici Bilgisi"| P1
+    E2 -->|"Kantar Tartım ve Kalite Ölçüm Verisi"| P1
+
+    E2 -->|"Oda Atama ve Sıcaklık Güncelleme Verisi"| P2
+    E1 -->|"Parti Durum Sorgusu"| P2
+
+    E2 -->|"Sevkiyat Talebi ve Kalem Bilgisi"| P3
+    E3 -->|"Sevkiyat Onay / Red Kararı"| P3
+
+    E3 -->|"Rapor Filtre ve Dönem Talebi"| P4
+
+    %% Bağlam Diyagramı Çıkış Akışları (6 Çıkış Akışı - Birebir Dengeli)
+    P1 -->|"Parti Kabul ve Kalite Sonuç Belgesi"| E1
+
+    P2 -->|"Üretici Stok ve Oda Durum Bilgisi"| E1
+    P2 -->|"Oda Kapasite ve Sıcaklık Uyarı Bildirimi"| E2
+
+    P3 -->|"Sevkiyat Emri ve Çıkış İrsaliyesi"| E2
+    P3 -->|"Onay Bekleyen Sevkiyat Özeti"| E3
+
+    P4 -->|"Doluluk, Kalite ve Fire Analiz Raporu"| E3
+
+    %% Süreç <-> Veri Deposu Akışları (D1..D6)
+    D1 -->|"Kayıtlı Üretici Bilgisi"| P1
+    P1 -->|"Yeni Üretici Kaydı"| D1
+    P1 -->|"Kabul / Red Parti Kaydı"| D3
+    P1 -->|"Kalite Ölçüm ve Karar Kaydı"| D4
+
+    D4 -->|"Kalite Onaylı Parti Bilgisi"| P2
+    D3 -->|"Yerleşim ve Stok Verisi"| P2
+    P2 -->|"Oda Atama ve Parti Durumu"| D3
+    D2 -->|"Oda Kapasite ve Sıcaklık Verisi"| P2
+    P2 -->|"Güncel Oda Doluluk ve Sıcaklık"| D2
+
+    D3 -->|"FEFO Uygun Parti Stoğu"| P3
+    D2 -->|"Oda Doluluk Bilgisi"| P3
+    P3 -->|"Sevkiyat Emri ve Onay Kaydı"| D5
+    D5 -->|"Onaylı Sevkiyat Verisi"| P3
+    P3 -->|"Sevkiyat Kalem Detayı"| D6
+    D6 -->|"Sevk Kalemi Parti Listesi"| P3
+    P3 -->|"Kalan Stok Düşümü"| D3
+    P3 -->|"Oda Dolu Miktar Düşümü"| D2
+
+    D1 -->|"Üretici Kayıt Verisi"| P4
+    D2 -->|"Oda Doluluk ve Sıcaklık Verisi"| P4
+    D3 -->|"Parti ve Fire Stok Verisi"| P4
+    D4 -->|"Kalite ve Red İstatistikleri"| P4
+    D5 -->|"Sevkiyat Emri Kayıtları"| P4
+    D6 -->|"Sevk Edilen Kalem Verisi"| P4
+
+    classDef entity fill:#E9ECEF,stroke:#343A40,color:#212529,stroke-width:2px,font-weight:bold;
+    classDef proc fill:#2D6A4F,stroke:#1B4332,color:#FFFFFF,stroke-width:2px,font-weight:bold;
+    classDef store fill:#FFF3CD,stroke:#856404,color:#212529,stroke-width:1.5px;
+
+    class E1,E2,E3 entity;
+    class P1,P2,P3,P4 proc;
+    class D1,D2,D3,D4,D5,D6 store;

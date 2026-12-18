@@ -1,0 +1,108 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.17">
+  <diagram id="rad-1" name="Rol Aktivite Diyagrami">
+    <mxGraphModel dx="1200" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="rad_title" value="Çukurova Bereket Tarım Satış Kooperatifi — Rol Aktivite Diyagramı (RAD)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontStyle=1;fontColor=#1B4332;" vertex="1" parent="1">
+          <mxGeometry x="60" y="15" width="980" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_lane" value="Rol 1: Üretici (Çiftçi)" style="swimlane;whiteSpace=wrap;html=1;startSize=35;fillColor=#F8F9FA;strokeColor=#2D6A4F;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="290" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_a1" value="Ürünü Soğuk Tesise Getir&#xa;ve Üyelik Bilgisi Ver" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D8F3DC;strokeColor=#2D6A4F;fontSize=11;fontStyle=1;" vertex="1" parent="r1_lane">
+          <mxGeometry x="45" y="55" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_a2" value="Kabul / Red ve Kalite&#xa;Sonuç Belgesini Al" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3CD;strokeColor=#856404;fontSize=11;" vertex="1" parent="r1_lane">
+          <mxGeometry x="45" y="295" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_a3" value="E-04 Ekranından Oda ve&#xa;Kalan Stok Durumunu İzle" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2ECE9;strokeColor=#2D6A4F;fontSize=11;" vertex="1" parent="r1_lane">
+          <mxGeometry x="45" y="425" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_lane" value="Rol 2: Depo ve Kalite Sorumlusu" style="swimlane;whiteSpace=wrap;html=1;startSize=35;fillColor=#F8F9FA;strokeColor=#1B4332;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="360" y="65" width="330" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_a1" value="Üreticiyi Doğrula, Brüt/Dara Tart&#xa;Net kg ve Parti Kodu Üret" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D8F3DC;strokeColor=#2D6A4F;fontSize=11;fontStyle=1;" vertex="1" parent="r2_lane">
+          <mxGeometry x="45" y="55" width="240" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_a2" value="Kalite Muayenesi Yap&#xa;(Sıcaklık, Nem, Brix, Hasar %)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D8F3DC;strokeColor=#2D6A4F;fontSize=11;" vertex="1" parent="r2_lane">
+          <mxGeometry x="45" y="140" width="240" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_d1" value="Hasar &gt; %15 veya&#xa;Sıcaklık &gt; 22°C?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF3CD;strokeColor=#856404;fontSize=10;fontStyle=1;" vertex="1" parent="r2_lane">
+          <mxGeometry x="85" y="215" width="160" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_a_red" value="RED_FIRE Kaydet&#xa;(oda_id = NULL)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8D7DA;strokeColor=#842029;fontSize=10;fontStyle=1;" vertex="1" parent="r2_lane">
+          <mxGeometry x="15" y="305" width="130" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_a_oda" value="Uygun Aktif Odayı Seç,&#xa;Kapasite Kontrol Et ve Yerleştir" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D8F3DC;strokeColor=#2D6A4F;fontSize=10;fontStyle=1;" vertex="1" parent="r2_lane">
+          <mxGeometry x="165" y="300" width="150" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_a3" value="Oda Sıcaklık/Doluluk İzle&#xa;ve FEFO Sevkiyat Talebi Oluştur" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CFE2FF;strokeColor=#084298;fontSize=11;" vertex="1" parent="r2_lane">
+          <mxGeometry x="45" y="425" width="240" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_a4" value="Sevkiyat Çıkışını Gerçekleştir&#xa;(kalan_kg ve dolu_kg Düş)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CFE2FF;strokeColor=#084298;fontSize=11;fontStyle=1;" vertex="1" parent="r2_lane">
+          <mxGeometry x="45" y="565" width="240" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_lane" value="Rol 3: Kooperatif Yöneticisi" style="swimlane;whiteSpace=wrap;html=1;startSize=35;fillColor=#F8F9FA;strokeColor=#084298;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="720" y="65" width="290" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_a1" value="Onay Bekleyen Sevkiyat Emrini&#xa;ve Parti Detaylarını İncele" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CFE2FF;strokeColor=#084298;fontSize=11;" vertex="1" parent="r3_lane">
+          <mxGeometry x="45" y="425" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_a2" value="Sevkiyat Onay / Red Kararını&#xa;Sisteme Kaydet (E-05)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CFE2FF;strokeColor=#084298;fontSize=11;fontStyle=1;" vertex="1" parent="r3_lane">
+          <mxGeometry x="45" y="510" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_a3" value="Doluluk, Kalite ve Fire&#xa;Raporlarını Analiz Et (E-06/R-01)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2ECE9;strokeColor=#1B4332;fontSize=11;fontStyle=1;" vertex="1" parent="r3_lane">
+          <mxGeometry x="45" y="605" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="f_r1_1" value="" style="endArrow=classic;html=1;strokeWidth=1.5;strokeColor=#2D6A4F;" edge="1" parent="1" source="r1_a1" target="r1_a2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_r1_2" value="" style="endArrow=classic;html=1;strokeWidth=1.5;strokeColor=#2D6A4F;" edge="1" parent="1" source="r1_a2" target="r1_a3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_r2_1" value="" style="endArrow=classic;html=1;strokeWidth=1.5;strokeColor=#1B4332;" edge="1" parent="1" source="r2_a1" target="r2_a2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_r2_2" value="" style="endArrow=classic;html=1;strokeWidth=1.5;strokeColor=#1B4332;" edge="1" parent="1" source="r2_a2" target="r2_d1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_r2_red" value="Evet" style="endArrow=classic;html=1;strokeWidth=1.5;strokeColor=#842029;" edge="1" parent="1" source="r2_d1" target="r2_a_red">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_r2_kab" value="Hayır" style="endArrow=classic;html=1;strokeWidth=1.5;strokeColor=#2D6A4F;" edge="1" parent="1" source="r2_d1" target="r2_a_oda">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_r2_3" value="" style="endArrow=classic;html=1;strokeWidth=1.5;strokeColor=#084298;" edge="1" parent="1" source="r2_a_oda" target="r2_a3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_r3_1" value="" style="endArrow=classic;html=1;strokeWidth=1.5;strokeColor=#084298;" edge="1" parent="1" source="r3_a1" target="r3_a2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_r3_2" value="" style="endArrow=classic;html=1;strokeWidth=1.5;strokeColor=#1B4332;" edge="1" parent="1" source="r3_a2" target="r3_a3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="int_1" value="Etkileşim 1: Teslim" style="endArrow=classic;startArrow=oval;html=1;strokeWidth=2;strokeColor=#2D6A4F;dashed=0;" edge="1" parent="1" source="r1_a1" target="r2_a1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="int_2" value="Etkileşim 2: Red Bildirimi" style="endArrow=classic;startArrow=oval;html=1;strokeWidth=2;strokeColor=#842029;" edge="1" parent="1" source="r2_a_red" target="r1_a2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="int_3" value="Etkileşim 3: Oda/Stok Bilgisi" style="endArrow=classic;startArrow=oval;html=1;strokeWidth=2;strokeColor=#2D6A4F;" edge="1" parent="1" source="r2_a_oda" target="r1_a3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="450" />
+              <mxPoint x="320" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="int_4" value="Etkileşim 4: Onay Talebi" style="endArrow=classic;startArrow=oval;html=1;strokeWidth=2;strokeColor=#084298;" edge="1" parent="1" source="r2_a3" target="r3_a1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="int_5" value="Etkileşim 5: Onay Kararı" style="endArrow=classic;startArrow=oval;html=1;strokeWidth=2;strokeColor=#084298;" edge="1" parent="1" source="r3_a2" target="r2_a4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

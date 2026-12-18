@@ -1,0 +1,74 @@
+flowchart TD
+    START(["Başla:<br/>Ürün Kabul Talebi"])
+    INPUT[/"Girdi: Üretici Bilgisi, Ürün Adı/Grubu,<br/>Brüt kg, Dara kg, Son Tüketim Tarihi"/]
+
+    Q_URETICI{"Üretici Sistemde<br/>Kayıtlı mı?"}
+    ADD_URETICI["Yeni Üretici Kaydı Oluştur<br/>(D1: URETICI)"]
+
+    CALC_NET["Net kg Hesapla (brut_kg - dara_kg)<br/>Otomatik Parti Kodu Üret<br/>D3: URUN_PARTI (BEKLEMEDE)"]
+    MEASURE["Kalite Kontrol Ölçümü Yap<br/>(İç Sıcaklık, Nem, Brix, Hasar %)"]
+
+    Q_RED{"Hasar % > 15.0 VEYA<br/>İç Sıcaklık > 22.0°C mı?"}
+    ACT_RED["Kalite Sınıfı = 'RED', Sonuç = 'RED'<br/>D4: KALITE_KONTROL Kaydet<br/>D3: parti_durumu = 'RED_FIRE', oda_id = NULL"]
+    OUT_RED[/"Çıktı: Üreticiye Red Belgesi<br/>ve Fire Kaydı Bildir"/]
+
+    Q_SARTLI{"5.0 < Hasar % <= 15.0<br/>mı?"}
+    ACT_SARTLI["Kalite Sınıfı = 'C', Sonuç = 'SARTLI_KABUL'<br/>Öncelikli Sevk (FEFO) İşaretle<br/>D4: KALITE_KONTROL Kaydet"]
+    ACT_KABUL["Kalite Sınıfı = 'A' veya 'B', Sonuç = 'KABUL'<br/>D4: KALITE_KONTROL Kaydet"]
+
+    SELECT_ODA["Hedef Soğuk Oda Seç<br/>(D2: DEPO_ODASI)"]
+    Q_ODA_UYGUN{"Oda Durumu = 'AKTIF' VE<br/>Ürün Grubu Uyumlu mu?"}
+    Q_KAPASITE{"dolu_kg + net_kg<br/><= kapasite_kg mı?"}
+
+    ACT_YERLESTIR["Partiyi Odaya Ata (oda_id)<br/>D3: parti_durumu = 'DEPODA', kalan_kg = net_kg<br/>D2: dolu_kg = dolu_kg + net_kg"]
+    OUT_KABUL[/"Çıktı: Parti Kabul, Kalite ve<br/>Oda Yerleşim Belgesi"/]
+
+    Q_ALT_ODA{"Başka Uygun ve<br/>Boş Kapasiteli Aktif<br/>Oda Var mı?"}
+    ACT_BEKLE["Parti oda_id = NULL (BEKLEMEDE) Tut<br/>Depo Sorumlusuna Kapasite/Uyum Uyarısı Ver"]
+
+    STOP(["Bitiş"])
+
+    START --> INPUT
+    INPUT --> Q_URETICI
+    Q_URETICI -->|"Hayır"| ADD_URETICI
+    ADD_URETICI --> CALC_NET
+    Q_URETICI -->|"Evet"| CALC_NET
+
+    CALC_NET --> MEASURE
+    MEASURE --> Q_RED
+
+    Q_RED -->|"Evet"| ACT_RED
+    ACT_RED --> OUT_RED
+    OUT_RED --> STOP
+
+    Q_RED -->|"Hayır"| Q_SARTLI
+    Q_SARTLI -->|"Evet"| ACT_SARTLI
+    Q_SARTLI -->|"Hayır"| ACT_KABUL
+
+    ACT_SARTLI --> SELECT_ODA
+    ACT_KABUL --> SELECT_ODA
+
+    SELECT_ODA --> Q_ODA_UYGUN
+    Q_ODA_UYGUN -->|"Evet"| Q_KAPASITE
+    Q_ODA_UYGUN -->|"Hayır"| Q_ALT_ODA
+
+    Q_KAPASITE -->|"Evet"| ACT_YERLESTIR
+    ACT_YERLESTIR --> OUT_KABUL
+    OUT_KABUL --> STOP
+
+    Q_KAPASITE -->|"Hayır"| Q_ALT_ODA
+    Q_ALT_ODA -->|"Evet"| SELECT_ODA
+    Q_ALT_ODA -->|"Hayır"| ACT_BEKLE
+    ACT_BEKLE --> STOP
+
+    classDef term fill:#1B4332,stroke:#081C15,color:#FFFFFF,stroke-width:2px,font-weight:bold;
+    classDef dec fill:#FFF3CD,stroke:#856404,color:#212529,stroke-width:2px;
+    classDef proc fill:#D8F3DC,stroke:#2D6A4F,color:#081C15,stroke-width:1.5px;
+    classDef err fill:#F8D7DA,stroke:#842029,color:#842029,stroke-width:1.5px;
+    classDef io fill:#E2ECE9,stroke:#2D6A4F,color:#081C15,stroke-width:1.5px;
+
+    class START,STOP term;
+    class Q_URETICI,Q_RED,Q_SARTLI,Q_ODA_UYGUN,Q_KAPASITE,Q_ALT_ODA dec;
+    class ADD_URETICI,CALC_NET,MEASURE,ACT_SARTLI,ACT_KABUL,SELECT_ODA,ACT_YERLESTIR proc;
+    class ACT_RED,ACT_BEKLE,OUT_RED err;
+    class INPUT,OUT_KABUL io;

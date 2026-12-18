@@ -1,0 +1,40 @@
+flowchart TD
+    D0["Karar Noktası (K1):\nHasat Sezonu Ön Soğutma ve Kapasite Kararı"]
+
+    A1["Alternatif 1: Modüler Ön Soğutma Ünitesi\n(İlk Yatırım: -180.000 TL)"]
+    A2["Alternatif 2: Dış Soğuk Depo Kiralama\n(Sezonluk Kira: -95.000 TL)"]
+    A3["Alternatif 3: Mevcut Kapasiteyle Devam\n(Ek Yatırım: 0 TL)"]
+
+    C1(("Şans Düğümü 1\nBPD: +168.000 TL"))
+    C2(("Şans Düğümü 2\nBPD: +131.000 TL"))
+    C3(("Şans Düğümü 3\nBPD: +109.000 TL"))
+
+    O11["Yüksek Hasat (p = 0,60)\nBrüt Kazanç: +420.000 TL | Net: +240.000 TL"]
+    O12["Normal Hasat (p = 0,40)\nBrüt Kazanç: +240.000 TL | Net: +60.000 TL"]
+
+    O21["Yüksek Hasat (p = 0,60)\nBrüt Kazanç: +290.000 TL | Net: +195.000 TL"]
+    O22["Normal Hasat (p = 0,40)\nBrüt Kazanç: +130.000 TL | Net: +35.000 TL"]
+
+    O31["Yüksek Hasat (p = 0,60)\nFire %6,8 Kaybı Sonrası Net: +85.000 TL"]
+    O32["Normal Hasat (p = 0,40)\nKısmi Fire Sonrası Net: +145.000 TL"]
+
+    KARAR["Seçilen Karar: Alternatif 1\n(En Yüksek BPD = +168.000 TL)"]
+
+    D0 --> A1
+    D0 --> A2
+    D0 --> A3
+
+    A1 --> C1
+    A2 --> C2
+    A3 --> C3
+
+    C1 -->|"p = 0,60"| O11
+    C1 -->|"p = 0,40"| O12
+
+    C2 -->|"p = 0,60"| O21
+    C2 -->|"p = 0,40"| O22
+
+    C3 -->|"p = 0,60"| O31
+    C3 -->|"p = 0,40"| O32
+
+    C1 -.->|"Optimum Yol"| KARAR

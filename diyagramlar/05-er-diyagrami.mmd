@@ -1,0 +1,82 @@
+erDiagram
+    URETICI {
+        INTEGER uretici_id PK "Otomatik artan birincil anahtar"
+        TEXT uyelik_no UK "Kooperatif uyelik kodu (KOOP-001)"
+        TEXT ad_soyad "Uretici adi ve soyadi"
+        TEXT tc_vergi_no UK "10 veya 11 haneli kimlik/vergi no"
+        TEXT telefon "Iletisim telefon numarasi"
+        TEXT koy_mahalle "Bagli oldugu koy veya mahalle"
+        INTEGER aktif_mi "1=Aktif, 0=Pasif"
+        TEXT kayit_tarihi "ISO-8601 kayit tarihi"
+    }
+
+    DEPO_ODASI {
+        INTEGER oda_id PK "Otomatik artan birincil anahtar"
+        TEXT oda_kodu UK "Oda kodu (ODA-01 .. ODA-08)"
+        TEXT oda_adi "Soguk oda tanimi"
+        TEXT urun_grubu_uygun "Narenciye, Nar, Yas Sebze, Cekirdekli Meyve"
+        REAL hedef_sicaklik_c "Hedef oda sicakligi (-5.0..15.0 C)"
+        REAL anlik_sicaklik_c "Anlik sensor sicakligi (-10.0..25.0 C)"
+        REAL hedef_nem_yuzde "Hedef bagil nem (70.0..98.0 %)"
+        REAL kapasite_kg "Toplam oda kapasitesi (kg > 0)"
+        REAL dolu_kg "Mevcut dolu stok miktari (0..kapasite_kg)"
+        TEXT durum "AKTIF, BAKIMDA, DOLU"
+    }
+
+    URUN_PARTI {
+        INTEGER parti_id PK "Otomatik artan birincil anahtar"
+        TEXT parti_kodu UK "Tekil parti kodu (PRT-2026-0001)"
+        INTEGER uretici_id FK "URETICI(uretici_id)"
+        INTEGER oda_id FK "DEPO_ODASI(oda_id), RED/BEKLEMEDE icin NULL"
+        TEXT urun_adi "Urun cesidi adi"
+        TEXT urun_grubu "Narenciye, Nar, Yas Sebze, Cekirdekli Meyve"
+        TEXT kabul_tarihi "Kabul tarihi ve saati"
+        TEXT son_tuketim_tarihi "FEFO icin son tuketim tarihi"
+        REAL brut_kg "Kantar brut agirlik (kg > 0)"
+        REAL dara_kg "Kasa/palet darasi (0 <= dara < brut)"
+        REAL net_kg "Net agirlik (brut_kg - dara_kg)"
+        REAL kalan_kg "Depodaki kalan net stok (0..net_kg)"
+        TEXT parti_durumu "BEKLEMEDE, DEPODA, KISMI_SEVK, TUKENDI, RED_FIRE"
+    }
+
+    KALITE_KONTROL {
+        INTEGER kontrol_id PK "Otomatik artan birincil anahtar"
+        INTEGER parti_id FK "URUN_PARTI(parti_id)"
+        TEXT kontrol_tarihi "Muayene tarih ve saati"
+        TEXT sorumlu_adi "Kalite kontrol sorumlusu"
+        REAL ic_sicaklik_c "Urun cekirdek sicakligi (-5.0..35.0 C)"
+        REAL nem_yuzde "Olculen ortam/urun nemi (40.0..100.0 %)"
+        REAL brix_orani "Seker/olgunluk orani (1.0..30.0)"
+        REAL hasar_yuzde "Ezilme/curuk orani (0.0..100.0 %)"
+        TEXT kalite_sinifi "A, B, C, RED"
+        TEXT sonuc "KABUL, SARTLI_KABUL, RED"
+        TEXT aciklama "Muayene notu ve fire nedeni"
+    }
+
+    SEVKIYAT {
+        INTEGER sevkiyat_id PK "Otomatik artan birincil anahtar"
+        TEXT sevkiyat_no UK "Tekil sevkiyat emri no (SVK-2026-0001)"
+        TEXT alici_firma "Alici firma veya hal tuccari"
+        TEXT arac_plaka "Frigorifik arac plakasi"
+        REAL hedef_sicaklik_c "Tasima hedef sicakligi (-5.0..15.0 C)"
+        TEXT planlanan_tarih "Planlanan sevkiyat tarihi"
+        TEXT cikis_tarihi "Fiili cikis tarih saati"
+        TEXT onay_durumu "TASLAK, ONAY_BEKLIYOR, ONAYLANDI, SEVK_EDILDI, IPTAL"
+        TEXT olusturan_sorumlu "Sevkiyati hazirlayan depo sorumlusu"
+        TEXT onaylayan_yonetici "Onay veren kooperatif yoneticisi"
+    }
+
+    SEVKIYAT_KALEMI {
+        INTEGER kalem_id PK "Otomatik artan birincil anahtar"
+        INTEGER sevkiyat_id FK "SEVKIYAT(sevkiyat_id)"
+        INTEGER parti_id FK "URUN_PARTI(parti_id)"
+        REAL sevk_kg "Bu partiden sevk edilen miktar (kg > 0)"
+        REAL birim_fiyat_tl "Anlasilan birim satis fiyati (TL/kg > 0)"
+        TEXT kalem_notu "Palet/etiket aciklamasi"
+    }
+
+    URETICI ||--o{ URUN_PARTI : "teslim eder (1:N)"
+    DEPO_ODASI |o--o{ URUN_PARTI : "depolar (0..1:N)"
+    URUN_PARTI ||--o{ KALITE_KONTROL : "kalite muayenesi (1:N)"
+    SEVKIYAT ||--o{ SEVKIYAT_KALEMI : "kalem icerir (1:N)"
+    URUN_PARTI ||--o{ SEVKIYAT_KALEMI : "sevke konu olur (1:N)"

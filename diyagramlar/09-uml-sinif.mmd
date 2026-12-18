@@ -1,0 +1,96 @@
+classDiagram
+    class Uretici {
+        +int uretici_id
+        +string uyelik_no
+        +string ad_soyad
+        +string tc_vergi_no
+        +string telefon
+        +string koy_mahalle
+        +int aktif_mi
+        +string kayit_tarihi
+        +kayitOlustur()
+        +partileriListele()
+    }
+
+    class DepoOdasi {
+        +int oda_id
+        +string oda_kodu
+        +string oda_adi
+        +string urun_grubu_uygun
+        +float hedef_sicaklik_c
+        +float anlik_sicaklik_c
+        +float hedef_nem_yuzde
+        +float kapasite_kg
+        +float dolu_kg
+        +string durum
+        +kapasiteUygunMu(net_kg) bool
+        +dolulukGuncelle(miktar_kg)
+        +sicaklikKontrolEt() bool
+    }
+
+    class UrunParti {
+        +int parti_id
+        +string parti_kodu
+        +int uretici_id
+        +int oda_id
+        +string urun_adi
+        +string urun_grubu
+        +string kabul_tarihi
+        +string son_tuketim_tarihi
+        +float brut_kg
+        +float dara_kg
+        +float net_kg
+        +float kalan_kg
+        +string parti_durumu
+        +netKgHesapla() float
+        +odayaYerlestir(oda_id)
+        +stokDus(sevk_kg)
+    }
+
+    class KaliteKontrol {
+        +int kontrol_id
+        +int parti_id
+        +string kontrol_tarihi
+        +string sorumlu_adi
+        +float ic_sicaklik_c
+        +float nem_yuzde
+        +float brix_orani
+        +float hasar_yuzde
+        +string kalite_sinifi
+        +string sonuc
+        +string aciklama
+        +muayeneDegerlendir() string
+        +raporBelgesiUret()
+    }
+
+    class Sevkiyat {
+        +int sevkiyat_id
+        +string sevkiyat_no
+        +string alici_firma
+        +string arac_plaka
+        +float hedef_sicaklik_c
+        +string planlanan_tarih
+        +string cikis_tarihi
+        +string onay_durumu
+        +string olusturan_sorumlu
+        +string onaylayan_yonetici
+        +kalemEkle(parti_id, sevk_kg)
+        +onayla(yonetici_adi)
+        +sevkEt()
+    }
+
+    class SevkiyatKalemi {
+        +int kalem_id
+        +int sevkiyat_id
+        +int parti_id
+        +float sevk_kg
+        +float birim_fiyat_tl
+        +string kalem_notu
+        +tutarHesapla() float
+    }
+
+    Uretici "1" --> "0..*" UrunParti : teslim eder
+    DepoOdasi "0..1" <-- "0..*" UrunParti : barındırır
+    UrunParti "1" *-- "1..*" KaliteKontrol : muayene edilir
+    Sevkiyat "1" *-- "1..*" SevkiyatKalemi : içerir
+    UrunParti "1" <-- "0..*" SevkiyatKalemi : sevk edilir

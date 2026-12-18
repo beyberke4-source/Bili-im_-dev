@@ -1,0 +1,66 @@
+flowchart TD
+    S0["0.0 Soğuk Hava Deposu<br/>Ürün Kabul ve Sevkiyat Sistemi"]
+
+    F1["1.0 Ürün Kabul ve<br/>Kalite Kontrol"]
+    F2["2.0 Soğuk Oda Yerleştirme<br/>ve Stok İzleme"]
+    F3["3.0 Sevkiyat Planlama<br/>ve Çıkış"]
+    F4["4.0 Doluluk, Kalite ve<br/>Fire Raporlama"]
+
+    S0 --> F1
+    S0 --> F2
+    S0 --> F3
+    S0 --> F4
+
+    F1_1["1.1 Üretici Kimlik ve<br/>Üyelik Doğrulama"]
+    F1_2["1.2 Kantar Tartımı ve<br/>Parti Kaydı Oluşturma"]
+    F1_3["1.3 Kalite Muayenesi ve<br/>Kabul Kararı"]
+
+    F1 --> F1_1
+    F1 --> F1_2
+    F1 --> F1_3
+
+    F1_3_1["1.3.1 İç Sıcaklık, Nem,<br/>Brix ve Hasar Ölçümü"]
+    F1_3_2["1.3.2 Sınıf ve Kabul / Şartlı /<br/>Red Kararı Belirleme"]
+    F1_3 --> F1_3_1
+    F1_3 --> F1_3_2
+
+    F2_1["2.1 Uygun Oda ve<br/>Kapasite Kontrolü"]
+    F2_2["2.2 Soğuk Odaya Parti<br/>Yerleştirme ve Stok Güncelleme"]
+    F2_3["2.3 Oda Sıcaklık ve Nem<br/>İzleme ve Uyarı Üretimi"]
+    F2_4["2.4 Üretici Parti ve<br/>Stok Sorgulama"]
+
+    F2 --> F2_1
+    F2 --> F2_2
+    F2 --> F2_3
+    F2 --> F2_4
+
+    F3_1["3.1 Sevkiyat Emri ve<br/>FEFO Parti Kalemi Seçimi"]
+    F3_2["3.2 Yönetici Sevkiyat<br/>Onay / Red Süreci"]
+    F3_3["3.3 Stok Düşümü ve<br/>Çıkış İrsaliyesi Üretimi"]
+
+    F3 --> F3_1
+    F3 --> F3_2
+    F3 --> F3_3
+
+    F3_1_1["3.1.1 Alıcı, Araç ve<br/>Hedef Sıcaklık Girişi"]
+    F3_1_2["3.1.2 Çoklu Parti Kalemi<br/>ve Birim Fiyat Ekleme"]
+    F3_1 --> F3_1_1
+    F3_1 --> F3_1_2
+
+    F4_1["4.1 Oda Doluluk ve<br/>Kapasite Analizi"]
+    F4_2["4.2 Ürün Grubu Bazlı<br/>Kalite ve Fire Analizi"]
+    F4_3["4.3 Yönetici Özet ve<br/>İstisna Raporu Üretimi"]
+
+    F4 --> F4_1
+    F4 --> F4_2
+    F4 --> F4_3
+
+    classDef root fill:#1B4332,stroke:#081C15,color:#FFFFFF,stroke-width:2px,font-weight:bold;
+    classDef lvl1 fill:#2D6A4F,stroke:#1B4332,color:#FFFFFF,stroke-width:2px;
+    classDef lvl2 fill:#D8F3DC,stroke:#2D6A4F,color:#081C15,stroke-width:1.5px;
+    classDef lvl3 fill:#F8F9FA,stroke:#52B788,color:#1B4332,stroke-width:1px;
+
+    class S0 root;
+    class F1,F2,F3,F4 lvl1;
+    class F1_1,F1_2,F1_3,F2_1,F2_2,F2_3,F2_4,F3_1,F3_2,F3_3,F4_1,F4_2,F4_3 lvl2;
+    class F1_3_1,F1_3_2,F3_1_1,F3_1_2 lvl3;
